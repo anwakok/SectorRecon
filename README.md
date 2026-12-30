@@ -1,2 +1,32 @@
-# Disk-Recon
-Fast disk space analyzer for Windows. Reads the NTFS file table directly, then shows what is using your drive as a tree, a treemap and lists. Built with Rust, Tauri and React.
+# SectorRecon
+
+Find out what is filling your drive, in seconds. For Windows.
+
+- **Fast:** reads the NTFS Master File Table when run as administrator, and falls back to a parallel folder scan otherwise
+- **See it your way:** folder tree, treemap, largest files, file types
+- **Search:** find names across the whole scan as you type
+- **Developer caches:** finds folders such as `node_modules` that can usually be rebuilt
+- **Live and Compare:** keeps sizes up to date, and shows what changed since a saved scan
+- **Careful deleting:** asks first, uses the Recycle Bin, and blocks Windows system folders
+
+## Build
+
+You need [Node.js](https://nodejs.org), [Rust](https://rustup.rs) with the MSVC toolchain, and the Microsoft C++ Build Tools.
+
+```powershell
+npm.cmd install
+npm.cmd run tauri -- build
+```
+
+The installer is written to `src-tauri\target\release\bundle\nsis\`.
+
+## Test
+
+```powershell
+cd src-tauri
+cargo test
+```
+
+## Built with
+
+Rust, [Tauri](https://tauri.app), React and Tailwind CSS.

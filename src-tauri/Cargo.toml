@@ -1,0 +1,56 @@
+[package]
+name = "sector-recon"
+version = "0.1.0"
+description = "Ultra-fast Windows Disk Space Analyzer built with Rust & Tauri v2"
+authors = ["Anwa"]
+edition = "2021"
+
+[lib]
+name = "sector_recon_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.2", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rayon = "1.10"
+mimalloc = { version = "0.1", default-features = false }
+memchr = "2.7"
+parking_lot = "0.12"
+rustc-hash = "2.1"
+thiserror = "2.0"
+zstd = "0.13"
+
+# Named by the code that the windows crate's `implement` macro generates.
+[target.'cfg(windows)'.dependencies.windows-core]
+version = "0.58"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.58"
+features = [
+    "implement",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Gdi",
+]
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = 3
+strip = "symbols"
