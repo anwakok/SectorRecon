@@ -1,6 +1,7 @@
 name: Build
 
-# Every push to main is tested and built. A tag such as v0.1.0 also publishes the installer.
+# Every push to main is tested and built. A tag such as v0.1.0, or a release made on
+# the website, also publishes the installer.
 on:
   push:
     branches: [main]
@@ -70,5 +71,13 @@ jobs:
 
           SHA-256: ``$hash``
           "@ | Set-Content notes.md
-          gh release create $env:GITHUB_REF_NAME $setup.FullName --title "SectorRecon $env:GITHUB_REF_NAME" --notes-file notes.md
+          # Making the release on the website also creates the tag, so the release may be there already.
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME $setup.FullName --clobber
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            gh release edit $env:GITHUB_REF_NAME --notes-file notes.md
+          } else {
+            gh release create $env:GITHUB_REF_NAME $setup.FullName --title "SectorRecon $env:GITHUB_REF_NAME" --notes-file notes.md
+          }
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
