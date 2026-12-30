@@ -1,0 +1,67 @@
+name: Release
+
+# Push a tag such as v0.1.0 to test, build and publish the installer.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Test
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Test the Recycle Bin
+        working-directory: src-tauri
+        run: cargo test --locked --test phase5_tests recycle -- --ignored
+
+      - name: Build the installer
+        run: npm run tauri -- build -- --locked
+
+      - name: Install, start and uninstall it
+        shell: pwsh
+        run: |
+          $setup = Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe
+          $dir = "$env:LOCALAPPDATA\SectorRecon"
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $app = Start-Process "$dir\sector-recon.exe" -PassThru
+          Start-Sleep 15
+          $app.Refresh()
+          if ($app.HasExited) { throw "The app closed by itself with code $($app.ExitCode)" }
+          "Window title: $($app.MainWindowTitle)"
+          if ($app.MainWindowTitle -notlike 'SectorRecon*') { throw 'The app window did not open' }
+          Stop-Process $app
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 8
+          if (Test-Path "$dir\sector-recon.exe") { throw 'Uninstalling left the app behind' }
+
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe
+          $hash = (Get-FileHash $setup).Hash.ToLower()
+          @"
+          Download **$($setup.Name)** and run it. It installs for your user only and does not need administrator rights.
+
+          The installer is not signed, so Windows may say it does not know the publisher. Choose *More info*, then *Run anyway*.
+
+          SHA-256: ``$hash``
+          "@ | Set-Content notes.md
+          gh release create $env:GITHUB_REF_NAME $setup.FullName --title "SectorRecon $env:GITHUB_REF_NAME" --notes-file notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

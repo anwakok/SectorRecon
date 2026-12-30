@@ -9,6 +9,12 @@ Find out what is filling your drive, in seconds. For Windows.
 - **Live and Compare:** keeps sizes up to date, and shows what changed since a saved scan
 - **Careful deleting:** asks first, uses the Recycle Bin, and blocks Windows system folders
 
+## Download
+
+Get the installer from the [latest release](https://github.com/anwakok/SectorRecon/releases/latest) and run it. It installs for your user only.
+
+The installer is not signed, so Windows may say it does not know the publisher. Choose *More info*, then *Run anyway*.
+
 ## Build
 
 You need [Node.js](https://nodejs.org), [Rust](https://rustup.rs) with the MSVC toolchain, and the Microsoft C++ Build Tools.

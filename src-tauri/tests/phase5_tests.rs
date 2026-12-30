@@ -455,7 +455,8 @@ fn recycle_moves_a_folder_out_of_the_way() {
     let file = tmp.0.join("second.txt");
     fs::write(&file, "test").unwrap();
     let vanished = tmp.0.join("vanished.txt");
-    shell::recycle(&[folder.clone(), vanished, file.clone()], HWND::default()).unwrap();
+    let result = shell::recycle(&[folder.clone(), vanished, file.clone()], HWND::default()).unwrap();
+    assert_eq!((result.erased, result.error), (0, None));
     assert!(!shell::exists(folder.as_os_str()) && !shell::exists(file.as_os_str()));
 }
 
